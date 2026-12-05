@@ -9,7 +9,7 @@ proved in this repository is a known (mostly elementary) fact; what is new is th
 | Convexity in the electron number of the ground-state energy of atoms and molecules with **integer** nuclear charges | `PhysicsOpen.Coulomb.Statement` (all molecules), `PhysicsOpen.Coulomb.StatementAtoms` (single atoms) | **Open** |
 | Weak crystallization of the 3D Lennard-Jones system (the energy per particle in the thermodynamic limit is attained by a periodic set) | `PhysicsOpen.LennardJones.Statement` | **Open** |
 
-All proofs use only the standard axioms `propext`, `Classical.choice`, `Quot.sound` (checked with
+Results marked **partial** or **conditional** are not solutions. All proofs use only the standard axioms `propext`, `Classical.choice`, `Quot.sound` (checked with
 `#print axioms`). There is no `sorry`, no `axiom`, no `native_decide` and no `decide := true`. The
 statements are `def Statement : Prop := ...`, which avoids the word `sorry` entirely.
 
@@ -23,6 +23,11 @@ statements are `def Statement : Prop := ...`, which avoids the word `sorry` enti
   * `PhysicsOpen/LennardJonesSanity.lean`: sanity results.
   * `PhysicsOpen/LennardJonesLimit.lean`: stability, existence of the thermodynamic limit, convergence
     of all lattice sums, and the resulting exact reformulation of the statement.
+  * `PhysicsOpen/LennardJonesUpper.lean`: every periodic set has energy per particle `≥ e∞`
+    (the easy half of the weak crystallization question), and the sharpened reformulation `statement_iff_le`.
+  * `PhysicsOpen/RestrictedCoulombSmall.lean`: **partial** result on the restricted-site minimal Coulomb
+    energy `C(k)` used in `notes/counterexample_hunt.md` (small cases only; see section 1).
+  * `PhysicsOpen/AxiomsCheck.lean`: prints `#print axioms` for the new theorems during the build.
 * `stage2-liebthirring/`: a separate project at Lean `v4.35.0-rc2` that depends on the
   LiebThirring library (commit `8bf4656`). It holds the results about the convexity statement.
   * `PhysicsOpenLT/Convexity.lean`: a copy of the statement file. Only a comment header is added.
@@ -33,6 +38,9 @@ statements are `def Statement : Prop := ...`, which avoids the word `sorry` enti
     molecule, and the `N = 1` case of `Statement`.
   * `PhysicsOpenLT/AtomLargeN.lean`: atomic convexity for `N ≥ 2Z` (from Lieb's bound), the full
     hydrogen case `Z = 1`, and the reduction of `StatementAtoms` to `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1`.
+  * `PhysicsOpenLT/HeliumReductions.lean`: **partial**, conditional reductions of the two open helium cases
+    (`Z = 2`, `N = 2, 3`) to non-binding of the helium anion and dianion (section 1).
+  * `PhysicsOpenLT/AxiomsCheck.lean`: prints `#print axioms` for these theorems during the build.
 
 Build: `lake exe cache get && lake build` in the root, and `lake build` in `stage2-liebthirring/`.
 
@@ -99,6 +107,33 @@ The definitions are Armstrong–Loher's.
 | `PhysicsOpen.Coulomb.statementAtoms_hydrogen` | **`StatementAtoms` holds completely for `Z = 1`** (hydrogen and its ions, every `N ≥ 1`) | known consequence of Lieb's bound; formalized here |
 | `PhysicsOpen.Coulomb.statementAtoms_iff_middle` | `StatementAtoms` ⇔ convexity for `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1` only | formal reduction |
 
+**Partial, conditional results** (new in this commit; neither is a solution):
+
+| Lean name | Content |
+|---|---|
+| `PhysicsOpen.Coulomb.Helium.targetN2_of_noBinding3` | **If** `E(3,2) = E(2,2)` (He⁻ does not bind), **then** convexity holds for helium at `N = 2` |
+| `PhysicsOpen.Coulomb.Helium.targetN3_of_noBinding4` | **If** `E(4,2) = E(3,2)` (He²⁻ does not bind), **then** convexity holds for helium at `N = 3` (He⁻ is not needed) |
+| `PhysicsOpen.Coulomb.Helium.helium_convex_of_noBinding` | with both equalities, `StatementAtoms` holds for `Z = 2` at every `N ≥ 1` (uses the `N = 1` case and Lieb's bound for `N ≥ 4`) |
+
+The two non-binding equalities are **hypotheses, not proved here, and not formalized anywhere that we use**.
+They are *claimed* by recent unrefereed preprints, which we have read in abstract only and whose
+proofs and unit conventions we have not checked against our definitions: H. Liang, *Absence of
+binding for the helium anion*, arXiv:2611.19370 (claims `E(3,2) = E(2,2)`); A. Shelley and
+D. M. Tartakovsky, *A bound helium dianion does not exist*, hexagon:2611.00041 (claims `E(4,2) = E(3,2)`;
+computer-assisted, AI-assisted, no independent check recorded); A. Shelley, C. Yang and D. M. Tartakovsky,
+*Sharp ionization bounds for helium and lithium*, hexagon:2611.00325. Nothing in the Lean code uses them.
+So the helium cases remain open as far as this repository is concerned.
+
+Restricted-site minimal Coulomb energy (`PhysicsOpen/RestrictedCoulombSmall.lean`, **partial**). For any finite
+site set with symmetric nonnegative weights `w` (in particular the Coulomb weights `1/|y_a - y_b|` of distinct points),
+`C(k) = min_{|S| = k} Σ_{a<b ∈ S} w a b` satisfies `C(k+1) - 2C(k) + C(k-1) ≥ 0` for `k ≤ 3`
+(`second_diff_nonneg_small`), for `k = M - 1` (`second_diff_nonneg_top`), hence for every `k` when `M ≤ 5`
+(`second_diff_nonneg_of_card_le_five`). **Not proved:** `4 ≤ k ≤ M - 2` for `M ≥ 6`. For arbitrary
+symmetric `0/1` weights it is false (`M = 7`, `k = 5`, second difference `-1`; an explicit 7-vertex graph, checked by enumerating all subsets; the weights are not
+distances of points), so a proof for Coulomb weights must use geometry. Numerical searches in
+`notes/` found no violation for points. This concerns only the heuristic far-apart reduction in
+`notes/counterexample_hunt.md`, not `Statement` itself.
+
 What remains open for atoms is therefore exactly `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1` (for helium `Z = 2`:
 `N = 2, 3`), and for molecules every `N ≥ 2`. The known counterexample for fractional charges is
 at `N = 3`. A heuristic note on why the far-apart construction of Di Marino–Lewin–Nenna does not
@@ -146,10 +181,17 @@ family is `0` in Lean.
 | `PeriodicSet.summable` | the lattice sums converge for **every** periodic set (Mathlib's `ZLattice.summable_norm_sub_zpow`) |
 | `statement_iff` | hence `Statement ⇔ ∃ S : PeriodicSet, S.energyPerParticle = e∞` |
 | `statementGivenLimit_iff` | the literal weak form is equivalent to `Statement` |
+| `eInf_le_energyPerParticle` | **every** periodic set `S` has `e∞ ≤ S.energyPerParticle` (patches of `S` are admissible configurations; Tannery/dominated convergence) |
+| `statement_iff_le` | hence `Statement ⇔ ∃ S : PeriodicSet, S.energyPerParticle ≤ e∞` |
 
 So the formal statement now carries no analytic side conditions: what remains open is exactly
 whether the infimum `e∞` is the energy per particle of some periodic set. Crystallization itself is
 untouched.
+
+The new upper bound `eInf_le_energyPerParticle` only says that no periodic set beats `e∞`, which is
+the easy direction (a periodic set can be truncated to finite configurations). The open problem is the
+other direction: that some periodic set **attains** `e∞`. `statement_iff_le` records that this is
+equivalent to finding a periodic set with energy per particle `≤ e∞`.
 
 ## What is *not* done (good next steps)
 
@@ -157,8 +199,10 @@ untouched.
 * ~~Convexity at `N = 1` for molecules~~ (done, `MoleculeSuperadditivity.lean`).
 * The remaining atomic cases `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1` are the open problem itself.
 * ~~Summability of the lattice sums for every periodic set, and existence of the limit `E_N/N` in Lean~~
-  (done, see `LennardJonesLimit.lean`). Next: `e∞ ≤ S.energyPerParticle` for every periodic set `S`
-  (finite truncations of `S`), and the 1D Lennard-Jones crystallization theorem as a sanity check.
+  (done, see `LennardJonesLimit.lean`). ~~`e∞ ≤ S.energyPerParticle` for every periodic set `S`~~
+  (done, `LennardJonesUpper.lean`). Next: the 1D Lennard-Jones crystallization theorem as a sanity check.
+* The helium non-binding equalities `E(3,2) = E(2,2)` and `E(4,2) = E(3,2)` (conditional reductions are in
+  `HeliumReductions.lean`), and the range `4 ≤ k ≤ M - 2`, `M ≥ 6`, for the restricted Coulomb energy.
 
 ## Credits and licence
 

@@ -21,6 +21,8 @@ statements are `def Statement : Prop := ...`, which avoids the word `sorry` enti
     LiebThirring; see Credits.
   * `PhysicsOpen/LennardJones.lean`: the Lennard-Jones statement.
   * `PhysicsOpen/LennardJonesSanity.lean`: sanity results.
+  * `PhysicsOpen/LennardJonesLimit.lean`: stability, existence of the thermodynamic limit, convergence
+    of all lattice sums, and the resulting exact reformulation of the statement.
 * `stage2-liebthirring/`: a separate project at Lean `v4.35.0-rc2` that depends on the
   LiebThirring library (commit `8bf4656`). It holds the results about the convexity statement.
   * `PhysicsOpenLT/Convexity.lean`: a copy of the statement file. Only a comment header is added.
@@ -117,13 +119,31 @@ family is `0` in Lean.
 `E_eq_of_le_four` (`E_N = -(number of pairs)` for `N ≤ 4`, attained by a regular tetrahedron of side `2^{1/6}`),
 `E_two = -1`, `E_three = -3`, `E_four = -6`, and `cubic : PeriodicSet` (the type is inhabited).
 
+**Proved** (known theorems, formalized here;
+`PhysicsOpen/LennardJonesLimit.lean`):
+
+| Lean name | Content |
+|---|---|
+| `E_subadditive` | `E(n+m) ≤ E(n) + E(m)` (`V ≤ 0` beyond distance 1, so far-apart clusters glue for free) |
+| `E_ge_linear` | **stability**: `E(N) ≥ -C0² · N`, explicit `C0 = 125 Σ_k k⁻³` (volume-packing bound + shell sum) |
+| `tendsto_E_div` | **the thermodynamic limit exists**: `E(N)/N → e∞` (Fekete, Mathlib's `Subadditive.tendsto_lim`) |
+| `eInf_le`, `neg_C0_sq_le_eInf`, `eInf_le_neg_three_halves` | `e∞ = inf E(N)/N`, and `-C0² ≤ e∞ ≤ -3/2` |
+| `PeriodicSet.summable` | the lattice sums converge for **every** periodic set (Mathlib's `ZLattice.summable_norm_sub_zpow`) |
+| `statement_iff` | hence `Statement ⇔ ∃ S : PeriodicSet, S.energyPerParticle = e∞` |
+| `statementGivenLimit_iff` | the literal weak form is equivalent to `Statement` |
+
+So the formal statement now carries no analytic side conditions: what remains open is exactly
+whether the infimum `e∞` is the energy per particle of some periodic set. Crystallization itself is
+untouched.
+
 ## What is *not* done (good next steps)
 
 * A Lean proof of the dilation equivalence between `-Δ` and atomic units, and of form-domain = operator-domain infima.
 * Convexity at `N = 1` for **molecules** (`M ≥ 2`). The same argument works on paper, but LiebThirring's
   block bound is stated for a single nucleus.
-* Summability of the lattice sums for every periodic set (`PeriodicSet.Summable'`), and existence of the
-  limit `E_N/N` in Lean (Fekete's lemma plus stability).
+* ~~Summability of the lattice sums for every periodic set, and existence of the limit `E_N/N` in Lean~~
+  (done, see `LennardJonesLimit.lean`). Next: `e∞ ≤ S.energyPerParticle` for every periodic set `S`
+  (finite truncations of `S`), and the 1D Lennard-Jones crystallization theorem as a sanity check.
 
 ## Credits and licence
 

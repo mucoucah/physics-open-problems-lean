@@ -1,0 +1,27 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  statements:
+    name: Statements + sanity (Lean 4.33.1 / Mathlib 0df444a)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: No sorry / axiom / native_decide in sources
+        run: |
+          ! grep -rnwE 'sorry|native_decide' --include='*.lean' PhysicsOpen PhysicsOpen.lean stage2-liebthirring
+          ! grep -rnE '^\s*axiom\b' --include='*.lean' PhysicsOpen stage2-liebthirring
+
+  stage2:
+    name: Stage 2 on LiebThirring 8bf4656 (Lean 4.35.0-rc2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: stage2-liebthirring

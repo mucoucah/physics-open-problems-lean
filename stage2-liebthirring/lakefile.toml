@@ -1,0 +1,10 @@
+name = "physics_open_lt"
+defaultTargets = ["PhysicsOpenLT"]
+
+[[require]]
+name = "LiebThirring"
+git = "https://github.com/scottnarmstrong/LiebThirring"
+rev = "8bf4656f07f5aaa227b0b850d77b16976915bbd4"
+
+[[lean_lib]]
+name = "PhysicsOpenLT"

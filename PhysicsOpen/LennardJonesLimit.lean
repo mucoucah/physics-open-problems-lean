@@ -12,8 +12,9 @@ Proved here, with standard axioms only:
   `≥ 4 r⁻¹² - 4 C0 r⁻⁶ ≥ -C0²` by a volume-packing bound `card_mul_le` and a shell sum
   `shell_sum`).
 * `tendsto_E_div`: **existence of the thermodynamic limit** `E(N)/N → e∞` (Fekete's lemma,
-  Mathlib's `Subadditive.tendsto_lim`), with `e∞ = inf_N E(N)/N` (`eInf_le`) and
-  `-C0² ≤ e∞ ≤ -3/2` (`neg_C0_sq_le_eInf`, `eInf_le_neg_three_halves`).
+  Mathlib's `Subadditive.tendsto_lim`), with `eInf_le : e∞ ≤ E N / N` (`e∞ = inf_N E(N)/N`
+  follows since `e∞` is the limit) and `-C0² ≤ e∞ ≤ -3/2` (`neg_C0_sq_le_eInf`,
+  `eInf_le_neg_three_halves`).
 * `PeriodicSet.summable`: for EVERY periodic set the lattice sums defining the energy per particle
   converge absolutely (Mathlib's `ZLattice.summable_norm_sub_zpow`, by Andrew Yang).
 * `statement_iff`: hence the open problem `Statement` is EXACTLY "some periodic set has energy per

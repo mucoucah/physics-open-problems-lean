@@ -16,14 +16,17 @@ EMS Surv. Math. Sci. 2 (2015), arXiv:1504.01153.
 * A periodic set is a finite union `⋃ⱼ (aⱼ + L)` of translates of a full-rank lattice
   `L ⊂ ℝ³` (`IsZLattice`) with distinct orbits. Its energy per particle is
   `(1/m) Σⱼ ½ Σ_{y ∈ P, y ≠ aⱼ} V(|aⱼ - y|)`, written with `tsum`. Lean's `tsum` is `0` on a
-  non-summable family, so `Statement` explicitly ASKS for summability (it holds for every periodic
-  set since `V(r) = O(r⁻⁶)` and the points are uniformly separated, but this is not formalized).
+  non-summable family, so `Statement` explicitly ASKS for summability (this is proved for every
+  periodic set in `LennardJonesLimit.lean`, `PeriodicSet.summable`).
 * `Statement` asserts BOTH that `E N / N` converges and that the limit equals the energy per
   particle of some periodic set. Existence of the limit is a known theorem for stable, short-range
   potentials (Blanc–Lewin 2015 review, Section 1.3: Fekete's subadditive lemma, with
-  `e_∞ = inf_N E(N)/N`; the review states that the Lennard-Jones potential is stable), so `Statement` has the same content as the
-  source's question "is `e_∞` attained by a periodic set?". `StatementGivenLimit` is the literal
-  weak form; it is implied by `Statement` (proved below).
+  `e_∞ = inf_N E(N)/N`; the review states that the Lennard-Jones potential is stable), so
+  `Statement` is the energy-level question "is `e_∞` attained by a periodic set?". This is our own
+  reformulation, a weaker variant of the crystallization conjecture of Blanc–Lewin (whose Sec. 2.1
+  asks for convergence of the minimizers' empirical measures to a periodic measure); it is not
+  stated in the review in this form. `StatementGivenLimit` is the literal weak form; it is implied
+  by `Statement` (proved below).
 -/
 
 open Filter Topology

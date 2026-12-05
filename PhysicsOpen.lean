@@ -3,3 +3,5 @@ import PhysicsOpen.LennardJones
 import PhysicsOpen.LennardJonesSanity
 import PhysicsOpen.LennardJonesLimit
 import PhysicsOpen.LennardJonesUpper
+import PhysicsOpen.RestrictedCoulombSmall
+import PhysicsOpen.AxiomsCheck

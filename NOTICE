@@ -21,6 +21,13 @@ This repository contains material copied or adapted from:
     and to take the attraction finiteness as a hypothesis; the proof of `rep_eq_pairs` is copied
     from the private lemma electronRepulsion_eq_sectorIncreasingPairs
     (LiebThirring/Ionization/EscapingSectorKernels.lean).
-  * stage2-liebthirring depends on the LiebThirring library (not vendored).
+  * stage2-liebthirring/PhysicsOpenLT/MoleculeSuperadditivity.lean:
+    the proof of `mol_block_bound` is adapted from the same LiebThirring lemma
+    (atomicGroundStateEnergy_mul_norm_sq_le_selectedEnergy_of_finite), generalized from one
+    nucleus to M nuclei (keeping the nuclear-repulsion term); `mol_core` follows the structure of
+    `core` in AtomSuperadditivity.lean.
+  * stage2-liebthirring depends on the LiebThirring library (not vendored); AtomLargeN.lean uses
+    its theorems electron_count_lt_of_atomic_binding (Lieb's bound) and
+    atomicGroundStateEnergy_antitone.
 
 All other files are original to this repository.

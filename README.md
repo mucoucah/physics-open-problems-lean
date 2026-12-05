@@ -29,6 +29,10 @@ statements are `def Statement : Prop := ...`, which avoids the word `sorry` enti
   * `PhysicsOpenLT/AtomSuperadditivity.lean`: superadditivity of the atomic energy, and convexity at `N = 1`.
   * `PhysicsOpenLT/Bridge.lean`: proves the copied definitions equal LiebThirring's (`rfl`), and transfers
     library facts to the statement.
+  * `PhysicsOpenLT/MoleculeSuperadditivity.lean`: superadditivity of the electronic energy of any
+    molecule, and the `N = 1` case of `Statement`.
+  * `PhysicsOpenLT/AtomLargeN.lean`: atomic convexity for `N ≥ 2Z` (from Lieb's bound), the full
+    hydrogen case `Z = 1`, and the reduction of `StatementAtoms` to `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1`.
 
 Build: `lake exe cache get && lake build` in the root, and `lake build` in `stage2-liebthirring/`.
 
@@ -39,7 +43,9 @@ spin-1/2 electrons in the potential `V(x) = -Σ_m z_m/|x-R_m|` of nuclei with ch
 The question is whether `E(V,N) - E(V,N-1) ≤ E(V,N+1) - E(V,N)` for every `N`. He writes that the problem
 "remains completely open for physical nuclei of integer charge". Di Marino, Lewin and Nenna
 (arXiv:2409.08632) gave the first counterexample with small *fractional* charges (six nuclei, `N = 3`).
-Simon's list (Problem 10A) asks the question for atoms.
+Simon's list (Problem 10A) asks the question for atoms. Carvalho Corso (arXiv:2611.40980,
+v1 30 Nov 2026) proved convexity for one-dimensional fermions with convex non-increasing
+interactions; that does not cover the three-dimensional Coulomb problem formalized here.
 
 **Lean statement** (`PhysicsOpen/Convexity.lean`):
 
@@ -86,8 +92,17 @@ The definitions are Armstrong–Loher's.
 | `PhysicsOpenLT.atomicGroundStateEnergy_superadditive` | `E(k) + E(N-k) ≤ E(N)` for one nucleus, any real `Z ≥ 0`, any spin `q ≥ 1` | known, elementary; formalized here |
 | `PhysicsOpenLT.atomicGroundStateEnergy_convex_at_one`, `PhysicsOpen.Coulomb.statementAtoms_at_one` | the **`N = 1` case** of `StatementAtoms`: `E(1) - E(0) ≤ E(2) - E(1)` for every atom | known, elementary; formalized here |
 
-The convexity conjecture for `N ≥ 2` is untouched. The known counterexample for fractional charges
-is at `N = 3`.
+| `PhysicsOpenLT.groundStateEnergy_superadditive` | `E(k) + E(N-k) ≤ E(N) + U` for **any molecule** (any `M`, charges `z ≥ 0`, distinct positions, `q ≥ 1`) | known, elementary; formalized here |
+| `PhysicsOpen.Coulomb.statement_at_one` | the **`N = 1` case of `Statement`** for every molecule | known, elementary; formalized here |
+| `PhysicsOpen.Coulomb.atomEnergy_succ_eq` | `E(N+1) = E(N)` for an atom when `N ≥ 2Z` | Lieb 1984 via LiebThirring |
+| `PhysicsOpen.Coulomb.statementAtoms_of_two_mul_le` | atomic convexity at every `N ≥ 2Z` | known consequence of Lieb's bound; formalized here |
+| `PhysicsOpen.Coulomb.statementAtoms_hydrogen` | **`StatementAtoms` holds completely for `Z = 1`** (hydrogen and its ions, every `N ≥ 1`) | known consequence of Lieb's bound; formalized here |
+| `PhysicsOpen.Coulomb.statementAtoms_iff_middle` | `StatementAtoms` ⇔ convexity for `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1` only | formal reduction |
+
+What remains open for atoms is therefore exactly `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1` (for helium `Z = 2`:
+`N = 2, 3`), and for molecules every `N ≥ 2`. The known counterexample for fractional charges is
+at `N = 3`. A heuristic note on why the far-apart construction of Di Marino–Lewin–Nenna does not
+obviously transfer to integer charges is in `notes/counterexample_hunt.md` (numerics only, no claim).
 
 ## 2. Weak crystallization of the 3D Lennard-Jones system
 
@@ -139,8 +154,8 @@ untouched.
 ## What is *not* done (good next steps)
 
 * A Lean proof of the dilation equivalence between `-Δ` and atomic units, and of form-domain = operator-domain infima.
-* Convexity at `N = 1` for **molecules** (`M ≥ 2`). The same argument works on paper, but LiebThirring's
-  block bound is stated for a single nucleus.
+* ~~Convexity at `N = 1` for molecules~~ (done, `MoleculeSuperadditivity.lean`).
+* The remaining atomic cases `Z ≥ 2`, `2 ≤ N ≤ 2Z - 1` are the open problem itself.
 * ~~Summability of the lattice sums for every periodic set, and existence of the limit `E_N/N` in Lean~~
   (done, see `LennardJonesLimit.lean`). Next: `e∞ ≤ S.energyPerParticle` for every periodic set `S`
   (finite truncations of `S`), and the 1D Lennard-Jones crystallization theorem as a sanity check.

@@ -3,3 +3,5 @@ import PhysicsOpenLT.AtomSuperadditivity
 import PhysicsOpenLT.Bridge
 import PhysicsOpenLT.MoleculeSuperadditivity
 import PhysicsOpenLT.AtomLargeN
+import PhysicsOpenLT.HeliumReductions
+import PhysicsOpenLT.AxiomsCheck
